@@ -6,7 +6,14 @@ warnings.filterwarnings('ignore')
 src=sys.argv[1];out=sys.argv[2] if len(sys.argv)>2 else '/tmp/cases.json'
 wb=openpyxl.load_workbook(src,data_only=True,read_only=False)
 ws=wb['PET-CT'];t=ws.tables['Table2']
-rows=list(ws[t.ref])
+from openpyxl.utils import range_boundaries
+c0,r0,c1,r1=range_boundaries(t.ref)
+rows=[];blank=0
+for cells in ws.iter_rows(min_row=r0,max_row=r0+20000,min_col=c0,max_col=c1):   # also picks up rows typed below the table's end
+    if cells[0].row==r0 or any(c.value not in (None,'') for c in cells):blank=0;rows.append(list(cells))
+    else:
+        blank+=1
+        if blank>=30:break
 hdr=[str(c.value).strip() for c in rows[0]]
 ix={h:i for i,h in enumerate(hdr)}
 def proper(s):
