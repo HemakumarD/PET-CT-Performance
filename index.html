@@ -38,9 +38,9 @@ html,body{margin:0;padding:0;background:#eef1fb}
 .bi-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:stretch}
 .bi-row>.bi-card{grid-column:span 12}
 @media(min-width:680px){#monthly-card,#revenue-card,#spec-card,#wk-card,#unit-card,#study-card{grid-column:span 6}}
-@media(min-width:1150px){#monthly-card,#revenue-card,#spec-card,#wk-card{grid-column:span 3}#unit-card,#study-card,#src-card{grid-column:span 4}#mgr-card{grid-column:span 7}#ref-card{grid-column:span 5}#intl-card{grid-column:span 12}}
+@media(min-width:1150px){#monthly-card,#revenue-card,#spec-card,#wk-card{grid-column:span 3}#unit-card,#study-card,#src-card{grid-column:span 4}#mgr-card{grid-column:span 7}#ref-card{grid-column:span 5}#intl-card{grid-column:span 7}#disc-card{grid-column:span 5}}
 .bi-card{background:#fff;border-top:4px solid #4F46E5;box-shadow:0 4px 14px rgba(79,70,229,.12);padding:0 14px 8px;min-width:0;box-sizing:border-box}
-#monthly-card{border-top-color:#4F46E5}#revenue-card{border-top-color:#F97316}#unit-card{border-top-color:#EC4899}#spec-card{border-top-color:#06B6D4}#wk-card{border-top-color:#8B5CF6}#study-card{border-top-color:#14B8A6}#src-card{border-top-color:#10B981}#mgr-card{border-top-color:#F59E0B}#intl-card{border-top-color:#0EA5E9}#ref-card{border-top-color:#6366F1}
+#monthly-card{border-top-color:#4F46E5}#revenue-card{border-top-color:#F97316}#unit-card{border-top-color:#EC4899}#spec-card{border-top-color:#06B6D4}#wk-card{border-top-color:#8B5CF6}#study-card{border-top-color:#14B8A6}#src-card{border-top-color:#10B981}#mgr-card{border-top-color:#F59E0B}#intl-card{border-top-color:#0EA5E9}#ref-card{border-top-color:#6366F1}#disc-card{border-top-color:#F97316}
 .bi-h{font-size:13px;font-weight:700;color:#1e1b4b;background:transparent;margin:0 0 8px;padding:8px 0 0}
 .bi-intl{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
 @media(min-width:760px){.bi-intl{grid-template-columns:1fr 1fr}.bi-stats{grid-column:1/-1}}
@@ -79,7 +79,6 @@ html,body{margin:0;padding:0;background:#eef1fb}
 .bi-foot{font-size:11px;color:var(--mute);text-align:center;padding:2px 12px 0}
 @media(min-width:700px){.bi-top{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:left;padding:0}.bi-brand{display:contents}.bi-logo{grid-row:1;grid-column:1;justify-self:start;margin-left:clamp(6px,1vw,12px);height:48px;width:auto;padding:4px 10px;box-sizing:border-box;object-fit:contain}.bi-brand>div{grid-row:1;grid-column:1/-1;justify-self:center;text-align:center;width:40%}.bi-title{font-size:17px}.bi-ctl{grid-row:2;grid-column:1/-1;justify-self:end;justify-content:flex-end;margin:0 clamp(12px,2vw,24px) 8px 0}}
 @media(min-width:1250px){.bi-ctl{grid-row:1;grid-column:3;margin:0 clamp(12px,2vw,24px) 0 0}}
-@media(min-width:1150px){.bi-intl{grid-template-columns:1fr 1.2fr 1.2fr}.bi-stats{grid-column:auto}}
 #gate{position:fixed;inset:0;background:linear-gradient(135deg,#4F46E5,#8B5CF6 55%,#06B6D4);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 #gate{font-family:'Segoe UI',Inter,system-ui,-apple-system,Roboto,sans-serif}#gate[hidden]{display:none}
 .gate-card{background:#fff;border-top:4px solid #F97316;border-radius:4px;padding:22px 24px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
@@ -124,6 +123,7 @@ html,body{margin:0;padding:0;background:#eef1fb}
 <div><div class="bi-sub2">By Referring Unit</div><div class="bi-bars" data-draw="intl-units">—</div></div>
 <div><div class="bi-sub2">By Referring Doctor (Top 10)</div><div class="bi-bars" data-draw="intl-docs">—</div></div>
 </div></section>
+<section class="bi-card" id="disc-card"><h2 class="bi-h">Discounts by referring doctor (top 10 by amount)</h2><div class="bi-scroll"><table class="bi-table"><thead><tr><th>Doctor</th><th class="r">Scans</th><th class="r">Discounted</th><th class="r">Discount</th><th class="r">% of tariff</th></tr></thead><tbody data-draw="disc-body"></tbody></table></div></section>
 </div>
 <p class="bi-foot">Patient names, UHIDs and bill numbers are not part of this dashboard. Cases with no amount in the tracker count as ₹0. The latest month may be incomplete.</p>
 </div></div>
@@ -182,6 +182,7 @@ function intlBy(cases,key){const c=sel(cases).filter(d=>d.actual===SAARC_TARIFF|
 dash.calc('intl_units',{fn:(cases)=>intlBy(cases,'unit')});
 dash.calc('intl_docs',{fn:(cases)=>intlBy(cases,'referrer').slice(0,10)});
 
+dash.calc('discounts',{fn:(cases)=>d3.groups(sel(cases),d=>d.referrer).map(g=>({referrer:g[0],scans:g[1].length,discounted:g[1].filter(d=>d.discount>0).length,actual:d3.sum(g[1],d=>d.actual),discount:d3.sum(g[1],d=>d.discount)})).filter(r=>r.discount>0).map(r=>Object.assign(r,{pct:r.actual?r.discount/r.actual:0})).sort((a,b)=>b.discount-a.discount).slice(0,10)});
 const T={'c-first':['coverage','first',v=>fD(pD(v))],'c-last':['coverage','last',v=>fDY(pD(v))],'t-scans':['kpi','scans',fN],'t-perday':['kpi','per_day',f1],'t-rev':['kpi','revenue',inr],'t-avg':['kpi','avg_revenue',inr],'t-opshare':['kpi','op_share',fP],'t-op':['kpi','op',fN],'t-ip1':['kpi','ip',fN],'t-op1':['kpi','op',fN],'t-ip2':['kpi','ip',fN],'t-disc':['kpi','disc_pct',fP],'t-discamt':['kpi','discount',inr]};
 Object.keys(T).forEach(name=>{const t=T[name];dash.draw(name,el=>{const g=dash.data(t[0]);el.textContent=g.status==='ok'&&g.data.length?t[2](g.data[0][t[1]]):'—';});});
 function rowsOf(id,el){const g=dash.data(id);if(g.status!=='ok'){el.textContent='—';return null;}if(!g.data.length){el.textContent='No cases for this selection.';return null;}return g.data;}
@@ -341,6 +342,17 @@ dash.draw('ref-body',tb=>{
   tr.append(a,b,c);tb.appendChild(tr);});
 });
 
+dash.draw('disc-body',tb=>{
+ const g=dash.data('discounts');tb.replaceChildren();
+ if(g.status!=='ok')return;
+ if(!g.data.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.textContent='No discounts for this selection.';tr.appendChild(td);tb.appendChild(tr);return;}
+ const mx=d3.max(g.data,r=>r.discount)||1;
+ g.data.forEach(r=>{const tr=document.createElement('tr');
+  const a=document.createElement('td');a.textContent=r.referrer;
+  const mk=(t,c)=>{const e=document.createElement('td');e.className='r';e.textContent=t;if(c)e.style.fontWeight=600;return e;};
+  const d=mk(inr(r.discount));const pc=100*r.discount/mx;d.style.background='linear-gradient(90deg,#fdba74 '+pc+'%,transparent '+pc+'%)';
+  tr.append(a,mk(fN(r.scans)),mk(fN(r.discounted)),d,mk(fP(r.pct),1));tb.appendChild(tr);});
+});
 /* ---- loading the data file ---- */
 function num(v){const n=parseFloat(String(v==null?'':v).replace(/[,₹\s]/g,''));return isFinite(n)?n:0;}
 function norm(r){
