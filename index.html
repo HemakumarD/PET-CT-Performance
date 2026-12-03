@@ -38,7 +38,7 @@ html,body{margin:0;padding:0;background:#eef1fb}
 .bi-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:stretch}
 .bi-row>.bi-card{grid-column:span 12}
 @media(min-width:680px){#monthly-card,#revenue-card,#spec-card,#wk-card,#unit-card,#study-card{grid-column:span 6}}
-@media(min-width:1150px){#monthly-card,#revenue-card,#spec-card,#wk-card{grid-column:span 3}#unit-card,#study-card,#src-card{grid-column:span 4}#mgr-card{grid-column:span 12}#src-card{order:1}#mgr-card{order:2}#intl-card{grid-column:span 7}#ref-card{grid-column:span 5}}
+@media(min-width:1150px){#monthly-card,#revenue-card,#spec-card,#wk-card{grid-column:span 3}#unit-card,#study-card,#src-card{grid-column:span 4}#mgr-card{grid-column:span 7}#ref-card{grid-column:span 5}#intl-card{grid-column:span 12}}
 .bi-card{background:#fff;border-top:4px solid #4F46E5;box-shadow:0 4px 14px rgba(79,70,229,.12);padding:0 14px 8px;min-width:0;box-sizing:border-box}
 #monthly-card{border-top-color:#4F46E5}#revenue-card{border-top-color:#F97316}#unit-card{border-top-color:#EC4899}#spec-card{border-top-color:#06B6D4}#wk-card{border-top-color:#8B5CF6}#study-card{border-top-color:#14B8A6}#src-card{border-top-color:#10B981}#mgr-card{border-top-color:#F59E0B}#intl-card{border-top-color:#0EA5E9}#ref-card{border-top-color:#6366F1}
 .bi-h{font-size:13px;font-weight:700;color:#1e1b4b;background:transparent;margin:0 0 8px;padding:8px 0 0}
@@ -79,6 +79,7 @@ html,body{margin:0;padding:0;background:#eef1fb}
 .bi-foot{font-size:11px;color:var(--mute);text-align:center;padding:2px 12px 0}
 @media(min-width:700px){.bi-top{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:left;padding:0}.bi-brand{display:contents}.bi-logo{grid-row:1;grid-column:1;justify-self:start;margin-left:clamp(6px,1vw,12px);height:48px;width:auto;padding:4px 10px;box-sizing:border-box;object-fit:contain}.bi-brand>div{grid-row:1;grid-column:1/-1;justify-self:center;text-align:center;width:40%}.bi-title{font-size:17px}.bi-ctl{grid-row:2;grid-column:1/-1;justify-self:end;justify-content:flex-end;margin:0 clamp(12px,2vw,24px) 8px 0}}
 @media(min-width:1250px){.bi-ctl{grid-row:1;grid-column:3;margin:0 clamp(12px,2vw,24px) 0 0}}
+@media(min-width:1150px){.bi-intl{grid-template-columns:1fr 1.2fr 1.2fr}.bi-stats{grid-column:auto}}
 #gate{position:fixed;inset:0;background:linear-gradient(135deg,#4F46E5,#8B5CF6 55%,#06B6D4);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 #gate{font-family:'Segoe UI',Inter,system-ui,-apple-system,Roboto,sans-serif}#gate[hidden]{display:none}
 .gate-card{background:#fff;border-top:4px solid #F97316;border-radius:4px;padding:22px 24px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
@@ -111,8 +112,9 @@ html,body{margin:0;padding:0;background:#eef1fb}
 <div class="bi-row">
 <section class="bi-card" id="unit-card"><h2 class="bi-h">Scans by referring unit</h2><div class="bi-donut" data-draw="unitdonut">—</div></section>
 <section class="bi-card" id="study-card"><h2 class="bi-h">Scans by type of study</h2><div class="bi-donut" data-draw="studydonut">—</div></section>
-<section class="bi-card" id="mgr-card"><h2 class="bi-h">Scans by month: In-House vs Other Units</h2><div class="bi-leg"><span><i class="bi-sw" style="background:#4F46E5"></i>In-House</span><span><i class="bi-sw" style="background:#F97316"></i>Other Units</span></div><div class="bi-chart" data-draw="mgrtrend" role="img" aria-label="Columns of monthly scans, In-House and other units">—</div></section>
 <section class="bi-card" id="src-card"><h2 class="bi-h">Scans across units: male and female</h2><div class="bi-leg"><span><i class="bi-sw" style="background:#4F46E5"></i>Male</span><span><i class="bi-sw" style="background:#EC4899"></i>Female</span></div><div class="bi-bars" data-draw="srcbars">—</div></section>
+<section class="bi-card" id="mgr-card"><h2 class="bi-h">Scans by month: In-House vs Other Units</h2><div class="bi-leg"><span><i class="bi-sw" style="background:#4F46E5"></i>In-House</span><span><i class="bi-sw" style="background:#F97316"></i>Other Units</span></div><div class="bi-chart" data-draw="mgrtrend" role="img" aria-label="Columns of monthly scans, In-House and other units">—</div></section>
+<section class="bi-card" id="ref-card"><h2 class="bi-h">Top referring doctors</h2><div class="bi-scroll"><table class="bi-table"><thead><tr><th>Doctor</th><th class="r">Scans</th><th class="r">Revenue</th></tr></thead><tbody data-draw="ref-body"></tbody></table></div></section>
 </div>
 <div class="bi-row">
 <section class="bi-card" id="intl-card"><h2 class="bi-h">International patients: SAARC and Non-SAARC</h2>
@@ -122,7 +124,6 @@ html,body{margin:0;padding:0;background:#eef1fb}
 <div><div class="bi-sub2">By Referring Unit</div><div class="bi-bars" data-draw="intl-units">—</div></div>
 <div><div class="bi-sub2">By Referring Doctor (Top 10)</div><div class="bi-bars" data-draw="intl-docs">—</div></div>
 </div></section>
-<section class="bi-card" id="ref-card"><h2 class="bi-h">Top referring doctors</h2><div class="bi-scroll"><table class="bi-table"><thead><tr><th>Doctor</th><th class="r">Scans</th><th class="r">Revenue</th></tr></thead><tbody data-draw="ref-body"></tbody></table></div></section>
 </div>
 <p class="bi-foot">Patient names, UHIDs and bill numbers are not part of this dashboard. Cases with no amount in the tracker count as ₹0. The latest month may be incomplete.</p>
 </div></div>
@@ -235,7 +236,7 @@ dash.draw('revenue',el=>{
 dash.draw('mgrtrend',el=>{
  const data=rowsOf('mgrmonthly',el);if(!data)return;
  const cur=curM();
- const W=Math.max(240,el.clientWidth),H=105,m={t:16,r:14,b:18,l:28};
+ const W=Math.max(240,el.clientWidth),H=190,m={t:18,r:14,b:18,l:28};
  const x=d3.scaleBand().domain(data.map(d=>d.month)).range([m.l,W-m.r]).padding(.3);
  const y=d3.scaleLinear().domain([0,d3.max(data,d=>Math.max(d.in_house,d.hemakumar))||1]).nice().range([H-m.b,m.t]);
  const cx=d=>x(d.month)+x.bandwidth()/2;
