@@ -235,21 +235,21 @@ dash.draw('revenue',el=>{
 dash.draw('mgrtrend',el=>{
  const data=rowsOf('mgrmonthly',el);if(!data)return;
  const cur=curM();
- const W=Math.max(240,el.clientWidth),H=105,m={t:14,r:8,b:18,l:28};
- const x0=d3.scaleBand().domain(data.map(d=>d.month)).range([m.l,W-m.r]).padding(.25);
- const x1=d3.scaleBand().domain(['a','b']).range([0,x0.bandwidth()]).padding(.08);
+ const W=Math.max(240,el.clientWidth),H=105,m={t:16,r:14,b:18,l:28};
+ const x=d3.scaleBand().domain(data.map(d=>d.month)).range([m.l,W-m.r]).padding(.3);
  const y=d3.scaleLinear().domain([0,d3.max(data,d=>Math.max(d.in_house,d.hemakumar))||1]).nice().range([H-m.b,m.t]);
+ const cx=d=>x(d.month)+x.bandwidth()/2;
  el.replaceChildren();
  const svg=d3.select(el).append('svg').attr('width',W).attr('height',H);
  y.ticks(4).forEach(v=>{svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(v)).attr('y2',y(v)).style('stroke','#edebe9');svg.append('text').attr('x',m.l-6).attr('y',y(v)+3).attr('text-anchor','end').text(fN(v));});
- const tip=mkTip(el),bw=x1.bandwidth();
- data.forEach(d=>{const gx=x0(d.month),op=(cur&&d.month!==cur)?0.35:1;
-  [['a',d.in_house,'#4F46E5'],['b',d.hemakumar,'#F97316']].forEach(s=>{const bx=gx+x1(s[0]);
-   svg.append('rect').attr('x',bx).attr('y',y(s[1])).attr('width',bw).attr('height',y(0)-y(s[1])).style('fill',s[2]).style('opacity',op);
-   if(bw>14)svg.append('text').attr('x',bx+bw/2).attr('y',y(s[1])-4).attr('text-anchor','middle').style('fill','#252423').style('font-weight',600).text(s[1]);});
-  svg.append('text').attr('x',gx+x0.bandwidth()/2).attr('y',H-7).attr('text-anchor','middle').text(fM(pM(d.month)));
+ const tip=mkTip(el);
+ [['in_house','#4F46E5',-9],['hemakumar','#F97316',-9]].forEach((s,si)=>{
+  svg.append('path').datum(data).attr('d',d3.line().x(cx).y(d=>y(d[s[0]]))).style('fill','none').style('stroke',s[1]).style('stroke-width',2);
+  data.forEach(d=>{svg.append('circle').attr('cx',cx(d)).attr('cy',y(d[s[0]])).attr('r',cur===d.month?5:3.5).style('fill',cur===d.month?s[1]:'#fff').style('stroke',s[1]).style('stroke-width',2);
+   if(x.bandwidth()>14){const other=si===0?d.hemakumar:d.in_house,above=d[s[0]]>=other;svg.append('text').attr('x',cx(d)).attr('y',y(d[s[0]])+(above?-8:14)).attr('text-anchor','middle').style('fill',s[1]).style('font-weight',600).text(d[s[0]]);}});
  });
- data.forEach(d=>{svg.append('rect').attr('x',x0(d.month)-3).attr('y',m.t).attr('width',x0.bandwidth()+6).attr('height',H-m.t-m.b).style('fill','transparent').style('cursor','pointer').on('pointermove',ev=>{const p=d3.pointer(ev,el);tip.show([fMY(pM(d.month)),'In-House '+fN(d.in_house),'Other Units '+fN(d.hemakumar)],p[0],p[1]);}).on('pointerleave',()=>tip.hide()).on('click',()=>dash.setParams({month:cur===d.month?'':d.month}));});
+ data.forEach(d=>{svg.append('text').attr('x',cx(d)).attr('y',H-5).attr('text-anchor','middle').text(fM(pM(d.month)));
+  svg.append('rect').attr('x',x(d.month)-3).attr('y',m.t).attr('width',x.bandwidth()+6).attr('height',H-m.t-m.b).style('fill','transparent').style('cursor','pointer').on('pointermove',ev=>{const p=d3.pointer(ev,el);tip.show([fMY(pM(d.month)),'In-House '+fN(d.in_house),'Other Units '+fN(d.hemakumar)],p[0],p[1]);}).on('pointerleave',()=>tip.hide()).on('click',()=>dash.setParams({month:cur===d.month?'':d.month}));});
 });
 dash.draw('weekday',el=>{
  const data=rowsOf('weekdays',el);if(!data)return;
