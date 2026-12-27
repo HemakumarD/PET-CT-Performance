@@ -52,6 +52,9 @@ open(out,'w').write(js)
 html=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html')
 t=open(html,encoding='utf-8').read()
 a=t.index('dash.setCases([')+len('dash.setCases(');b=t.index('.map(norm));',a)
+cur=json.loads(t[a:b])
+if len(res)<len(cur) or max(r['date'] for r in res)<max(r['date'] for r in cur):
+    print('STALE: tracker has',len(res),'cases up to',max(r['date'] for r in res),'but the dashboard already has',len(cur),'up to',max(r['date'] for r in cur),'- not overwriting');sys.exit(0)
 if t[a:b]==js:
     print('UNCHANGED',len(res))
 else:
